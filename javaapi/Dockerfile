@@ -1,14 +1,11 @@
-FROM openjdk:8 AS BUILD_IMAGE
-WORKDIR /usr/src/app/
-RUN apt update && apt install maven -y
-COPY ./ /usr/src/app/
+FROM maven:3.9-eclipse-temurin-8 AS build_image
+WORKDIR /usr/src/app
+COPY . .
 RUN mvn install -DskipTests
 
-FROM openjdk:8
-
-WORKDIR /usr/src/app/
-COPY --from=BUILD_IMAGE /usr/src/app/target/book-work-0.0.1-SNAPSHOT.jar ./book-work-0.0.1.jar
+FROM eclipse-temurin:8-jre-jammy
+WORKDIR /usr/src/app
+COPY --from=build_image /usr/src/app/target/book-work-0.0.1-SNAPSHOT.jar ./book-work-0.0.1.jar
 
 EXPOSE 9000
-ENTRYPOINT ["java","-jar","book-work-0.0.1.jar"]
-# Test
+ENTRYPOINT ["java", "-jar", "book-work-0.0.1.jar"]
